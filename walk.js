@@ -29,7 +29,7 @@
   };
 
   function bite(p, slot) {
-    if (p.order) return { text: p.order, sourced: true };
+    if (p.order) return { text: p.order.split(/;\s*/).slice(0, 2).join(', or ') + ' (one to share)', sourced: true };
     const t = text(p);
     const rules = [
       [/sushi|japanese/, 'a small sushi plate or gyoza'], [/thai/, 'spring rolls or satay skewers'],
