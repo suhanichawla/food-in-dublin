@@ -135,6 +135,10 @@
   .emptybox svg{width:86px;height:86px}
   .notes{font-size:13.5px; color:var(--muted); line-height:1.5; padding:4px 4px 22px}
   .notes strong{font-family:Caveat,cursive; font-size:20px; color:var(--ink)}
+  .ctabox{display:flex; flex-direction:column; gap:8px; margin:10px 0 14px}
+  .ctabtn{display:block; text-align:center; padding:10px 14px; text-decoration:none; color:var(--ink); background:var(--card); font-family:Caveat,cursive; font-size:22px; font-weight:700; transition:transform .08s}
+  .ctabtn:hover{transform:translate(-1px,-1px); background:#fff9e6}
+  .ctabtn.ad{background:var(--mustard)}
   @media (max-width:600px){
     h1{font-size:38px; max-width:none}
     header.top{flex-wrap:wrap}
@@ -217,6 +221,11 @@
       <p id="subCount"></p>
       <div id="cards"></div>
       <button type="button" class="morebtn hand" id="moreBtn" hidden>show me more ↓</button>
+      <div class="ctabox" aria-label="Contact links">
+        <a class="ctabtn hand" href="https://x.com/intent/tweet?text=Hey%20%40SuhaniChawla9%2C%20you%27re%20missing%20a%20Dublin%20food%20spot!%20Name%20%26%20area%3A%20" target="_blank" rel="noopener">Missing your spot? Contact me here to add ↗</a>
+        <a class="ctabtn hand" href="https://x.com/intent/tweet?text=Hey%20%40SuhaniChawla9%2C%20feature%20idea%20for%20the%20Dublin%20food%20map%3A%20" target="_blank" rel="noopener">Missing a feature? Tell me here ↗</a>
+        <a class="ctabtn hand ad" href="https://x.com/intent/tweet?text=Hey%20%40SuhaniChawla9%2C%20I%27d%20love%20to%20chat%20about%20advertising%20on%20the%20Dublin%20food%20map!%20" target="_blank" rel="noopener">Want to advertise? ↗</a>
+      </div>
       <div class="notes" id="notes"></div>
     </section>
   </aside>
