@@ -11,7 +11,8 @@
     ['Dún Laoghaire', 53.2940, -6.1350], ['Blackrock', 53.3015, -6.1780],
     ['Malahide', 53.4508, -6.1530], ['Dundrum', 53.2900, -6.2430]
   ];
-  const RADIUS_KM = 0.9, MAX_LEG_KM = 1.1, STREET_FACTOR = 1.3, KMH = 4.5, MIN_PER_STOP = 17;
+  const RADIUS_KM = 0.9, MAX_LEG_KM = 1.1, STREET_FACTOR = 1.3, KMH = 4.5;
+  const minPerStop = stops => stops === 4 ? 21 : 17;
   const SAVOURY = ['Asian', 'Pizza', 'Burgers', 'Mexican', 'Seafood', 'Sandwiches & Deli', 'Fast Food', 'Italian', 'Indian'];
   const text = p => ((p.cu || '') + ' ' + p.n).toLowerCase();
   const MEAL = /potato cake|fish ?cake|rice cake|thai|indian|falafel|lebanese|arab|salad|soup|kebab|chicken|pizza/;
@@ -55,10 +56,11 @@
   const osmOnly = p => !p.web || p.web.includes('openstreetmap.org');
 
   /* Stay close to the chosen area first; widen only if it cannot fill every stop. */
-  function design(area, stops, veg, noPubs) {
+  function design(area, stops, veg, noPubs, wantPop) {
+    if (wantPop) return designWithin(1.0, area, stops, veg, noPubs, true);
     return designWithin(0.5, area, stops, veg, noPubs) || designWithin(RADIUS_KM, area, stops, veg, noPubs);
   }
-  function designWithin(radius, area, stops, veg, noPubs) {
+  function designWithin(radius, area, stops, veg, noPubs, wantPop) {
     const pool = DATA.places.filter(p => hav(p.lat, p.lon, area[1], area[2]) <= radius && (!veg || p.veg === true) && !(noPubs && isPub(p)));
     const plan = stops === 5 ? ['coffee', 'savoury', 'snack', 'drink', 'sweet'] : ['coffee', 'savoury', 'snack', 'sweet'];
     const options = plan.map(s => {
@@ -67,7 +69,7 @@
     });
     if (options.some(o => !o.length)) return null;
     let best = null, bestScore = Infinity;
-    for (let i = 0; i < 250; i++) {
+    for (let i = 0; i < (wantPop ? 3000 : 250); i++) {
       const route = []; let km = 0, ok = true;
       for (let j = 0; j < plan.length; j++) {
         const prev = route[j - 1];
@@ -80,10 +82,10 @@
         if (prev) km += legKm(prev, p);
         route.push(p);
       }
-      if (!ok) continue;
+      if (!ok || (wantPop && !route.some(p => p.pop))) continue;
       /* Prefer 1-2 km in total, and places with a real website, hours, or a sourced dish. */
       const target = Math.abs(km - 1.3);
-      const evidence = route.reduce((n, p) => n + (osmOnly(p) ? 0 : 1) + (p.hours ? 0.5 : 0) + (p.order ? 4 : 0), 0);
+      const evidence = route.reduce((n, p) => n + (osmOnly(p) ? 0 : 1) + (p.hours ? 0.5 : 0) + (p.order && !p.pop ? 4 : 0), 0);
       const score = target * 2 - evidence * 0.35 + Math.random() * 0.8;
       if (score < bestScore) { bestScore = score; best = { route, plan, km }; }
     }
@@ -125,6 +127,7 @@
     </div>
     <label class="tog"><input type="checkbox" id="walkVeg"> only places tagged veggie-friendly</label>
     <label class="tog"><input type="checkbox" id="walkNoPub"> skip pubs and bars</label>
+    <label class="tog"><input type="checkbox" id="walkPop"> include a pop-up (check its days)</label>
     <button type="button" class="walkgo hand" id="walkGo">Plan my walk</button>
     <div id="walkOut" aria-live="polite"></div>`;
   document.body.append(dlg);
@@ -144,13 +147,13 @@
 
   function render() {
     const area = AREAS[+$('walkArea').value], stops = +$('walkStops').value;
-    const w = design(area, stops, $('walkVeg').checked, $('walkNoPub').checked);
+    const w = design(area, stops, $('walkVeg').checked, $('walkNoPub').checked, $('walkPop').checked);
     if (!w) {
-      $('walkOut').innerHTML = `<p class="walksum">Not enough spots for that one</p><p>Try 4 stops, another area, or fewer filters. Veggie info is missing for most places, so that filter is strict.</p>`;
+      $('walkOut').innerHTML = `<p class="walksum">Not enough spots for that one</p><p>Try 4 stops, another area, or fewer filters. For pop-ups, try Stoneybatter or Grand Canal Dock. Veggie info is missing for most places, so that filter is strict.</p>`;
       return;
     }
     const walkMin = Math.round(w.km * STREET_FACTOR / KMH * 60);
-    const total = Math.round((walkMin + stops * MIN_PER_STOP) / 5) * 5;
+    const total = Math.round((walkMin + stops * minPerStop(stops)) / 5) * 5;
     const pt = p => p.lat + ',' + p.lon, r = w.route;
     const gmaps = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + pt(r[0]) +
       '&destination=' + pt(r[r.length - 1]) + '&waypoints=' + encodeURIComponent(r.slice(1, -1).map(pt).join('|'));
@@ -159,7 +162,7 @@
         const b = bite(p, w.plan[i]);
         const next = r[i + 1] ? `<br><small>then about ${Math.max(1, Math.round(legKm(p, r[i + 1]) * STREET_FACTOR / KMH * 60))} min walk</small>` : '';
         return `<div class="stop"><div class="stopnum">${i + 1}</div><div>
-          <small>${SLOT[w.plan[i]].label}</small><h3>${esc(p.n)}</h3>
+          <small>${SLOT[w.plan[i]].label}${p.pop ? ' · pop-up' : ''}</small><h3>${esc(p.n)}</h3>
           <div><strong>${b.sourced ? 'Order' : 'Look for'}:</strong> ${esc(b.text)}</div>
           <small>${esc(p.addr || p.hood || 'Dublin')}${p.hours ? ' · ' + esc(p.hours) : ' · hours not listed'}</small><br>
           <a href="${esc(p.web || p.src)}" target="_blank" rel="noopener">${linkLabel(p)} ↗</a>${next}</div></div>`;
@@ -179,5 +182,5 @@
   dlg.querySelector('.walkclose').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   $('walkGo').onclick = render;
-  window.foodWalk = { AREAS, design, bite };
+  window.foodWalk = { AREAS, design, bite, minPerStop };
 })();

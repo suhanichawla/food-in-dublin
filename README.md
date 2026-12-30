@@ -20,7 +20,7 @@ Then open http://127.0.0.1:4174.
 ## The food walk
 
 Pick an area and 4 or 5 stops. The planner chooses nearby places covering a drink, savoury, snacky and sweet.
-Times are estimates based on straight-line distance plus 17 minutes per stop.
+Times are estimates based on straight-line distance plus 17 to 21 minutes per stop.
 "Look for" suggestions are guesses from the type of food. "Order" suggestions come from a source found for that place.
 
 ## The data

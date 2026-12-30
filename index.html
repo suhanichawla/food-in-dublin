@@ -301,6 +301,7 @@ function popupHtml(p){
   let h='<h3>'+esc(p.n)+'</h3>';
   h+='<div><strong>'+esc(p.cat)+'</strong> · '+esc(p.vt)+'</div>';
   if(p.addr||p.hood) h+='<div>📍 '+esc(p.addr||'')+(p.hood?' · '+esc(p.hood):'')+'</div>';
+  if(p.pop) h+='<div><strong>pop-up</strong>'+(p.hours?' · '+esc(p.hours):'')+'</div>';
   if(p.yr) h+='<div>opened '+p.yr+' ('+esc(p.new.toLowerCase())+')</div>';
   if(p.rating) h+='<div>★ '+p.rating+' <span style="color:#666">('+esc(p.rsrc||'')+(p.rcount?' · '+p.rcount.toLocaleString()+' reviews':'')+')</span></div>';
   if(p.order) h+='<div><strong>order:</strong> '+esc(p.order.split(/;\s*/).join(' · '))+'</div>';
@@ -367,7 +368,7 @@ function apply(showMore){
     if(isNew(p)) b+='<span class="bdg yum">YUM! '+esc(p.new.toLowerCase())+(p.yr?' · '+p.yr:'')+'</span>';
     if(p.rating) b+='<span class="bdg rate">★ '+p.rating+(p.rcount?' · '+p.rcount.toLocaleString():'')+'</span>';
     if(p.veg===true) b+='<span class="bdg veg">veggie-friendly</span>';
-    if(p.pop) b+='<span class="bdg">pop-up!</span>';
+    if(p.pop) b+='<span class="bdg">pop-up!'+(p.hours?' '+esc(p.hours):'')+'</span>';
     if(p.local) b+='<span class="bdg">'+p.br+' local spots</span>';
     return '<article class="card hand" data-key="'+esc(p.n+'|'+p.lat)+'" tabindex="0">'+
       '<div class="ic">'+iconFor(p)+'</div><div style="min-width:0">'+
