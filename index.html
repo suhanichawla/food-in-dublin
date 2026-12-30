@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dublin Food Spots — yum!</title>
+<meta name="description" content="Independent food spots in Dublin on a hand-drawn map. No big chains. Filter by what you're craving, what's new, vegetarian-friendly, pop-ups, and what's near you.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#22201b; --paper:#fffaf0; --card:#fffef9; --red:#d64541; --orange:#e07b39;
+    --mustard:#e9b44c; --mint:#8fc1a0; --blue:#7aa5c4; --muted:#6f675a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Patrick Hand", cursive, system-ui, sans-serif; color:var(--ink);
+    background-color:var(--paper);
+    background-image:linear-gradient(transparent 31px, rgba(96,128,180,.18) 32px);
+    background-size:100% 32px;
+    font-size:17px; line-height:1.35;
+  }
+  .hand{
+    border:2px solid var(--ink);
+    border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+    box-shadow:2px 3px 0 rgba(34,32,27,.85);
+    background:var(--card);
+  }
+  /* ---------- header ---------- */
+  header.top{
+    display:flex; align-items:center; gap:12px; padding:14px 16px 10px; position:relative;
+  }
+  .mascot{width:74px;height:74px;flex:0 0 auto;transform:rotate(-3deg)}
+  h1{font-family:Caveat,cursive; font-size:42px; line-height:.95; margin:0; font-weight:700; max-width:262px}
+  h1 .yum{color:var(--red); display:inline-block; transform:rotate(-4deg)}
+  .tagline{font-size:15px; color:var(--muted); margin:2px 0 0; max-width:34ch}
+  .sticker{
+    position:absolute; right:10px; top:10px; transform:rotate(6deg);
+    background:var(--mustard); border:2px solid var(--ink);
+    border-radius:999px; padding:4px 12px; font-family:Caveat,cursive; font-weight:700; font-size:19px;
+    box-shadow:2px 2px 0 rgba(34,32,27,.85);
+  }
+  /* ---------- layout ---------- */
+  #layout{display:flex; flex-direction:column}
+  aside{display:contents}
+  .controls{padding:2px 14px 10px}
+  .searchrow{display:flex; gap:8px}
+  input[type=search]{
+    flex:1; min-width:0; font-family:inherit; font-size:18px; padding:11px 14px; color:var(--ink);
+  }
+  input[type=search]::placeholder{color:#a39a86}
+  button{font-family:inherit; cursor:pointer; color:var(--ink)}
+  .nearbtn{
+    background:var(--red); color:#fff; border:2px solid var(--ink); font-size:17px; padding:9px 14px;
+    border-radius:225px 15px 255px 15px/15px 255px 15px 225px; box-shadow:2px 3px 0 rgba(34,32,27,.85);
+    transform:rotate(-1deg); white-space:nowrap;
+  }
+  .nearbtn:active{transform:translate(1px,2px) rotate(-1deg); box-shadow:1px 1px 0 rgba(34,32,27,.85)}
+  .pills{display:flex; gap:8px; overflow-x:auto; padding:12px 2px 6px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  .pills::-webkit-scrollbar{display:none}
+  .pill{
+    flex:0 0 auto; background:#fff; border:2px solid var(--ink); font-size:16px; padding:6px 13px;
+    border-radius:255px 15px 225px 15px/15px 225px 15px 255px; box-shadow:1.5px 2px 0 rgba(34,32,27,.8);
+    display:inline-flex; align-items:center; gap:6px; transform:rotate(-.6deg);
+  }
+  .pill:nth-child(even){transform:rotate(.7deg)}
+  .pill svg{width:18px;height:18px}
+  .pill.on{background:var(--ink); color:#fff}
+  .pill.on svg{stroke:#fff}
+  .pill .cnt{font-size:12px; opacity:.75}
+  .cuisine-label{font-family:Caveat,cursive; font-size:23px; font-weight:700; margin:6px 2px 0; transform:rotate(-1deg); display:inline-block}
+  details.more{margin-top:8px; padding:10px 14px}
+  details.more summary{font-family:Caveat,cursive; font-size:24px; font-weight:700; cursor:pointer; list-style:none}
+  details.more summary::-webkit-details-marker{display:none}
+  .moregrid{display:grid; grid-template-columns:1fr 1fr; gap:12px 16px; margin-top:8px}
+  .moregrid label.field{font-size:14px; color:var(--muted); display:block}
+  select{
+    width:100%; font-family:inherit; font-size:16px; padding:8px 10px; color:var(--ink);
+    border:2px solid var(--ink); background:#fff;
+    border-radius:15px 225px 15px 255px/255px 15px 225px 15px;
+  }
+  .tog{display:flex; align-items:center; gap:8px; font-size:16px; padding:7px 0; cursor:pointer}
+  .tog input{width:20px; height:20px; accent-color:var(--red)}
+  input[type=range]{width:100%; accent-color:var(--red)}
+  .rangeval{font-family:Caveat,cursive; font-size:20px; font-weight:700}
+  .demoloc{background:none;border:0;text-decoration:underline dotted; font-size:14px; color:var(--muted); padding:4px 0 0}
+  #locStatus{font-size:14px; color:var(--muted); min-height:18px; margin-top:2px}
+  /* ---------- map ---------- */
+  .mapwrap{padding:6px 14px 4px; order:2}
+  #map{height:42vh; min-height:300px; width:100%; background:#e8e2d2}
+  .handmap{border:2.5px solid var(--ink); border-radius:225px 18px 255px 18px/18px 255px 18px 225px; box-shadow:3px 4px 0 rgba(34,32,27,.85); overflow:hidden}
+  .maphint{font-size:13.5px; color:var(--muted); margin:7px 4px 0}
+  .pin{
+    width:32px;height:32px;background:#fffef9;border:2px solid var(--ink);border-radius:50% 46% 52% 48%/48% 52% 46% 50%;
+    display:flex;align-items:center;justify-content:center;box-shadow:1.5px 2px 0 rgba(34,32,27,.8);
+  }
+  .pin svg{width:19px;height:19px}
+  .clusterpin{
+    background:var(--mustard);border:2px solid var(--ink);color:var(--ink);font-family:Caveat,cursive;font-weight:700;font-size:18px;
+    border-radius:50% 46% 52% 48%/48% 52% 46% 50%; display:flex;align-items:center;justify-content:center;
+    width:38px;height:38px;box-shadow:2px 2px 0 rgba(34,32,27,.85);
+  }
+  .leaflet-popup-content{font-family:"Patrick Hand",cursive; font-size:16px; line-height:1.35; min-width:205px}
+  .leaflet-popup-content h3{font-family:Caveat,cursive; font-size:26px; margin:0 0 2px}
+  .leaflet-popup-content a{color:var(--red); font-weight:bold}
+  /* ---------- list ---------- */
+  .listwrap{padding:8px 14px 6px; order:3}
+  #countLine{font-family:Caveat,cursive; font-size:27px; font-weight:700; margin:4px 2px 2px; transform:rotate(-.5deg)}
+  #subCount{font-size:14px; color:var(--muted); margin:0 2px 10px}
+  .card{padding:11px 14px 12px; margin:0 0 12px; cursor:pointer; display:flex; gap:12px; align-items:flex-start}
+  .card:nth-child(odd){transform:rotate(-.45deg)}
+  .card:nth-child(even){transform:rotate(.4deg)}
+  .card:hover{transform:rotate(0deg)}
+  .card .ic{
+    flex:0 0 auto; width:46px;height:46px; background:#fff; border:2px solid var(--ink);
+    border-radius:52% 48% 46% 54%/48% 52% 54% 46%; display:flex;align-items:center;justify-content:center;
+    box-shadow:1.5px 2px 0 rgba(34,32,27,.8);
+  }
+  .card .ic svg{width:28px;height:28px}
+  .card h3{font-family:Caveat,cursive; font-size:27px; line-height:1; margin:0}
+  .card .meta{font-size:14.5px; color:var(--muted); line-height:1.4}
+  .badges{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+  .bdg{font-size:12.5px; border:1.8px solid var(--ink); border-radius:999px; padding:1px 9px; background:#fff}
+  .bdg.veg{background:#dcefe0}
+  .bdg.new{background:var(--mustard); font-family:Caveat,cursive; font-weight:700; font-size:15px; transform:rotate(-3deg)}
+  .bdg.yum{background:var(--red); color:#fff; font-family:Caveat,cursive; font-weight:700; font-size:16px; transform:rotate(-4deg); border-radius:12px 3px 12px 3px}
+  .bdg.rate{background:var(--ink); color:#ffd76a}
+  .card .links{margin-top:7px; display:flex; gap:14px}
+  .card .links a{color:var(--red); font-weight:bold; font-size:15px}
+  .morebtn{width:100%; padding:12px; font-family:Caveat,cursive; font-size:24px; font-weight:700; margin:4px 0 14px}
+  .emptybox{text-align:center; padding:22px 16px; margin:6px 0 14px}
+  .emptybox svg{width:86px;height:86px}
+  .notes{font-size:13.5px; color:var(--muted); line-height:1.5; padding:4px 4px 22px}
+  .notes strong{font-family:Caveat,cursive; font-size:20px; color:var(--ink)}
+  @media (max-width:600px){
+    h1{font-size:38px; max-width:none}
+    header.top{flex-wrap:wrap}
+    header.top > div:not(.sticker){flex:1 1 220px; min-width:0}
+    .sticker{position:static; margin-left:86px; transform:rotate(-2deg)}
+    .tagline{max-width:30ch}
+  }
+  /* ---------- desktop ---------- */
+  @media (min-width:920px){
+    body{display:flex; flex-direction:column; height:100vh}
+    #layout{display:grid; grid-template-columns:440px 1fr; flex:1; min-height:0}
+    aside{display:block; overflow-y:auto; padding-bottom:10px}
+    .mapwrap{order:0; padding:16px 18px 16px 6px; display:flex; flex-direction:column}
+    #map{flex:1; height:auto; min-height:0}
+    .listwrap{order:0}
+    h1{font-size:50px}
+    .mascot{width:92px;height:92px}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <span class="mascot" id="mascot"></span>
+  <div>
+    <h1>Dublin food spots <span class="yum">yum!</span></h1>
+    <p class="tagline">Independent places worth wandering to. No giant chains — just Dublin.</p>
+  </div>
+  <span class="sticker" id="totalSticker">… spots</span>
+</header>
+
+<div id="layout">
+  <aside id="panel">
+    <section class="controls">
+      <div class="searchrow">
+        <input type="search" id="search" class="hand" placeholder="Search a craving… pizza, noodles, cake?" aria-label="Search places">
+        <button class="nearbtn" id="nearMeBtn" type="button">near me</button>
+      </div>
+      <div id="locStatus"></div>
+
+      <div class="pills" id="quickPills" aria-label="Quick filters">
+        <button type="button" class="pill on" data-quick="all">everything</button>
+        <button type="button" class="pill" data-quick="new">✦ new &amp; recent <span class="cnt" id="cntNew"></span></button>
+        <button type="button" class="pill" data-quick="veg">veggie-friendly <span class="cnt" id="cntVeg"></span></button>
+        <button type="button" class="pill" data-quick="popup">pop-ups <span class="cnt" id="cntPopup"></span></button>
+      </div>
+
+      <span class="cuisine-label">I'm craving…</span>
+      <div class="pills" id="cuisinePills" aria-label="Cuisine filters"></div>
+
+      <details class="more hand">
+        <summary>more doodle-filters ↓</summary>
+        <div class="moregrid">
+          <label class="field">Kind of place
+            <select id="venue"><option value="">any kind</option></select>
+          </label>
+          <label class="field">Sort the list
+            <select id="sortBy">
+              <option value="centre">distance from centre</option>
+              <option value="rating">highest rated</option>
+              <option value="name">name A–Z</option>
+              <option value="me" id="sortMe" disabled>distance from me</option>
+            </select>
+          </label>
+        </div>
+        <label class="tog"><input type="checkbox" id="vegOnly"> only veggie-friendly (positively tagged)</label>
+        <label class="tog"><input type="checkbox" id="popupOnly"> only pop-ups</label>
+        <label class="tog"><input type="checkbox" id="hideLocal"> hide local chains (2–3 spots each)</label>
+        <label class="field" style="font-size:14px;color:var(--muted)">Away from / near the centre
+          <span class="rangeval" id="centreVal">anywhere</span>
+        </label>
+        <input type="range" id="centreRange" min="1" max="35" step="0.5" value="35" aria-label="Maximum distance from city centre in kilometres">
+        <div style="font-size:13px;color:var(--muted)">from O'Connell Bridge — slide in for city-centre only</div>
+        <button type="button" class="demoloc" id="demoLocBtn">no GPS handy? try Temple Bar (demo)</button>
+        <div id="locStatus2" style="font-size:13.5px;color:var(--muted)"></div>
+      </details>
+    </section>
+
+    <section class="listwrap">
+      <h2 id="countLine">finding the spots…</h2>
+      <p id="subCount"></p>
+      <div id="cards"></div>
+      <button type="button" class="morebtn hand" id="moreBtn" hidden>show me more ↓</button>
+      <div class="notes" id="notes"></div>
+    </section>
+  </aside>
+
+  <section class="mapwrap">
+    <div id="map" class="handmap" aria-label="Map of Dublin independent food spots"></div>
+    <p class="maphint">Tap a doodle pin — clusters split as you zoom. Pins are the spots matching your filters.</p>
+  </section>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+/* ---------- hand-drawn SVG doodles ---------- */
+function svg(paths){ return '<svg viewBox="0 0 32 32" fill="none" stroke="#22201b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>'; }
+const ICONS = {
+  coffee: svg('<path d="M11 3c-1.2 2 .8 2.8-.4 4.6M17 3c-1.2 2 .8 2.8-.4 4.6M23 3c-1.2 2 .8 2.8-.4 4.6"/><path d="M7 11h18l-2.2 13a2 2 0 0 1-2 1.7H11.2a2 2 0 0 1-2-1.7L7 11z"/><path d="M25 13.5c3.6.2 4.4 5.6-.6 6.8"/><path d="M9 29.5c5-1 9 1 14 0"/>'),
+  pizza: svg('<path d="M6 6c6-2.4 14-2.4 20 0L17 27.5a1.6 1.6 0 0 1-3 0L6 6z"/><path d="M6.5 6.5c5.5-2 13.5-2 19 0"/><circle cx="13" cy="12" r="1.8"/><circle cx="19" cy="9.5" r="1.5"/><circle cx="16" cy="19" r="1.8"/>'),
+  icecream: svg('<circle cx="16" cy="10" r="6.5"/><path d="M10 14.5 16 29l6-14.5"/><path d="M11.5 19.5 20 18M13.5 24l5-1.6"/>'),
+  burger: svg('<path d="M6 13c1-4.5 5-7 10-7s9 2.5 10 7"/><path d="M5.5 15.5c2 2 3.5-1.2 5.5.4s3.5-1.4 5.5.2 3.5-1.4 5.5.2 2.8-.6 4.5-.4"/><path d="M6 19.5h20"/><path d="M7 23c2 3 6.5 4 9 4s7-1 9-4"/>'),
+  bakery: svg('<path d="M4.5 21C3 11 9 6.5 16 6.5S29 11 27.5 21c-3.5-2.6-7.5-3-11.5-2-4-1-8-.6-11.5 2z"/><path d="M10 9c-1 3 .4 6 2 8M16 7.5c-.6 3.4.2 6.8 1.8 9.4M22 9c1 3-.4 6-2 8"/>'),
+  noodles: svg('<path d="M5 15h22a11 11 0 0 1-22 0z"/><path d="M12 15c-1-3 2-4 1-7M20 15c-1-3 2-4 1-7"/><path d="M21 3l-6 10M26 4l-7 9"/>'),
+  bowl: svg('<path d="M4 14h24a12 11 0 0 1-24 0z"/><path d="M11 8c1.5-2 3.5-2 5 0 1.5-2 3.5-2 5 0"/>'),
+  taco: svg('<path d="M4 23a12 12 0 0 1 24 0z"/><path d="M8 15c1.5-2.4 4-2.2 5.5-.4M15 12.4c1.6-2.2 4-2 5.4-.2M21 13.6c1.4-1.8 3.4-1.6 4.6.2"/>'),
+  fish: svg('<path d="M4 16c4-5.5 10-7 15-4.5L27 7v18l-8-4.5c-5 2.5-11 1-15-4.5z"/><circle cx="10" cy="14.5" r="1.2" fill="#22201b"/><path d="M23 12.5c1.8 2.2 1.8 4.8 0 7"/>'),
+  sandwich: svg('<path d="M5 12 16 6l11 6-11 6z"/><path d="M5 12v6l11 6 11-6v-6"/><path d="M5 18h22"/>'),
+  beer: svg('<path d="M8 9h13l-1.6 17a2 2 0 0 1-2 1.8H11.6a2 2 0 0 1-2-1.8L8 9z"/><path d="M21 12.5c3.8 0 5.4 5-.4 6.4"/><circle cx="11" cy="6.5" r="2.4"/><circle cx="16" cy="5.2" r="2.8"/><circle cx="20.5" cy="6.8" r="2.2"/>'),
+  egg: svg('<circle cx="16" cy="16" r="12"/><path d="M16 11.5a4.5 4.5 0 1 1 4.5 4.5c-2.5 0-4.5-2-4.5-4.5z"/>'),
+  cloche: svg('<path d="M5 22a11 11 0 0 1 22 0"/><path d="M3 25.5h26"/><circle cx="16" cy="9.5" r="1.6"/><path d="M8 29h16"/>'),
+  fries: svg('<path d="M9 13h14l-1.8 15H10.8L9 13z"/><path d="M12 13V5l3 6V4l3 7V5.5l3 7.5"/>'),
+  eyes: svg('<circle cx="11" cy="15" r="4.5"/><circle cx="21" cy="15" r="4.5"/><circle cx="11.8" cy="15.8" r="1.4" fill="#22201b"/><circle cx="21.8" cy="15.8" r="1.4" fill="#22201b"/><path d="M7 6.5c2-1.6 5-1.8 7-.6M18 5.9c2-1.2 5-1 7 .6"/>')
+};
+const MASCOT = svg('<path d="M11 2.5c-1.4 2.4.8 3.4-.4 5.6M20 2.5c-1.4 2.4.8 3.4-.4 5.6"/><path d="M6 10.5h20l-2.4 15a2.2 2.2 0 0 1-2.2 1.9H10.6a2.2 2.2 0 0 1-2.2-1.9L6 10.5z"/><circle cx="12.5" cy="18" r="1.5" fill="#22201b"/><circle cx="19.5" cy="18" r="1.5" fill="#22201b"/><path d="M12.5 22.5c2 1.8 5 1.8 7 0"/><path d="M6 13C2.8 11.8 1.6 9.4 2.2 6.8M26 13c3.2-1.2 4.4-3.6 3.8-6.2"/><path d="M11 27.4c-.6 1.4-2 2-3.4 1.8M21 27.4c.6 1.4 2 2 3.4 1.8"/>');
+document.getElementById('mascot').innerHTML = MASCOT;
+
+function iconFor(p){
+  const c = p.cat;
+  if(c==='Coffee & Cafes') return ICONS.coffee;
+  if(c==='Pizza') return ICONS.pizza;
+  if(c==='Ice Cream') return ICONS.icecream;
+  if(c==='Burgers' || c==='Fast Food') return ICONS.burger;
+  if(c==='Bakeries') return ICONS.bakery;
+  if(c==='Asian') return ICONS.noodles;
+  if(c==='Indian') return ICONS.bowl;
+  if(c==='Mexican') return ICONS.taco;
+  if(c==='Seafood') return ICONS.fish;
+  if(c==='Sandwiches & Deli') return ICONS.sandwich;
+  if(c==='Pubs & Bars') return ICONS.beer;
+  if(c==='Brunch') return ICONS.egg;
+  if(c==='Italian') return ICONS.bowl;
+  return ICONS.cloche;
+}
+
+/* ---------- state & helpers ---------- */
+const $ = id => document.getElementById(id);
+let DATA=null, CENTRE=null, userLoc=null, userMarker=null;
+let quick='all', cuisine='', shown=50, filtered=[];
+const PAGE=50;
+
+function hav(a,b,c,d){
+  const R=6371, t=x=>x*Math.PI/180;
+  const s=Math.sin(t(c-a)/2)**2 + Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2;
+  return 2*R*Math.asin(Math.sqrt(s));
+}
+function fmtKm(km){ return km<1 ? Math.round(km*1000)+' m' : km.toFixed(1)+' km'; }
+function esc(s){ return String(s??'').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+const linkLabel = p => !p.web || p.web.includes('openstreetmap.org') ? 'map listing' : p.web===p.osrc ? 'article' : 'website';
+const isNew = p => p.new==='New' || p.new==='Recent';
+
+const map = L.map('map').setView([53.3472,-6.2592], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const cluster = (typeof L.markerClusterGroup==='function')
+  ? L.markerClusterGroup({showCoverageOnHover:false, iconCreateFunction: c => L.divIcon({html:'<div class="clusterpin">'+c.getChildCount()+'</div>', className:'', iconSize:[38,38]})})
+  : L.layerGroup();
+map.addLayer(cluster);
+const markers={};
+
+function popupHtml(p){
+  const dC=hav(p.lat,p.lon,CENTRE.lat,CENTRE.lon);
+  const dM=userLoc?hav(p.lat,p.lon,userLoc.lat,userLoc.lon):null;
+  const dir='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;
+  let h='<h3>'+esc(p.n)+'</h3>';
+  h+='<div><strong>'+esc(p.cat)+'</strong> · '+esc(p.vt)+'</div>';
+  if(p.addr||p.hood) h+='<div>📍 '+esc(p.addr||'')+(p.hood?' · '+esc(p.hood):'')+'</div>';
+  if(p.yr) h+='<div>opened '+p.yr+' ('+esc(p.new.toLowerCase())+')</div>';
+  if(p.rating) h+='<div>★ '+p.rating+' <span style="color:#666">('+esc(p.rsrc||'')+(p.rcount?' · '+p.rcount.toLocaleString()+' reviews':'')+')</span></div>';
+  if(p.order) h+='<div><strong>order:</strong> '+esc(p.order)+'</div>';
+  if(p.veg===true) h+='<div>veggie-friendly options noted</div>';
+  h+='<div style="color:#666">'+fmtKm(dC)+' from centre'+(dM!==null?' · '+fmtKm(dM)+' from you':'')+'</div>';
+  h+='<div style="margin-top:6px"><a href="'+esc(p.web||p.src)+'" target="_blank" rel="noopener">'+linkLabel(p)+' ↗</a> · <a href="'+dir+'" target="_blank" rel="noopener">directions</a></div>';
+  return h;
+}
+
+function apply(showMore){
+  if(!DATA) return;
+  if(!showMore) shown=PAGE;
+  const q=$('search').value.trim().toLowerCase();
+  const venue=$('venue').value;
+  const vegOnly=$('vegOnly').checked || quick==='veg';
+  const popupOnly=$('popupOnly').checked || quick==='popup';
+  const hideLocal=$('hideLocal').checked;
+  const maxC=parseFloat($('centreRange').value);
+  const sortBy=$('sortBy').value;
+
+  filtered=DATA.places.filter(p=>{
+    if(cuisine && p.cat!==cuisine) return false;
+    if(venue && p.vt!==venue) return false;
+    if(quick==='new' && !isNew(p)) return false;
+    if(vegOnly && p.veg!==true) return false;
+    if(popupOnly && !p.pop) return false;
+    if(hideLocal && p.local) return false;
+    if(hav(p.lat,p.lon,CENTRE.lat,CENTRE.lon)>maxC) return false;
+    if(q && !(p.n+' '+(p.cu||'')+' '+p.cat+' '+p.vt+' '+(p.addr||'')+' '+(p.hood||'')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  if(sortBy==='rating') filtered.sort((a,b)=>(b.rating||0)-(a.rating||0));
+  else if(sortBy==='name') filtered.sort((a,b)=>a.n.localeCompare(b.n));
+  else if(sortBy==='me' && userLoc) filtered.sort((a,b)=>hav(a.lat,a.lon,userLoc.lat,userLoc.lon)-hav(b.lat,b.lon,userLoc.lat,userLoc.lon));
+  else filtered.sort((a,b)=>hav(a.lat,a.lon,CENTRE.lat,CENTRE.lon)-hav(b.lat,b.lon,CENTRE.lat,CENTRE.lon));
+
+  /* map */
+  cluster.clearLayers();
+  Object.keys(markers).forEach(k=>delete markers[k]);
+  filtered.forEach(p=>{
+    const icon=L.divIcon({className:'', html:'<div class="pin">'+iconFor(p)+'</div>', iconSize:[32,32], iconAnchor:[16,16]});
+    const m=L.marker([p.lat,p.lon],{icon}).bindPopup(popupHtml(p));
+    markers[p.n+'|'+p.lat]=m; cluster.addLayer(m);
+  });
+  if(filtered.length && !userLoc) map.fitBounds(L.latLngBounds(filtered.map(p=>[p.lat,p.lon])),{padding:[36,36]});
+
+  /* list */
+  const total=DATA.places.length;
+  $('countLine').textContent = filtered.length ? (filtered.length.toLocaleString()+' little spots') : 'oh no — nothing matches';
+  $('subCount').textContent = 'showing '+Math.min(shown,filtered.length)+' of '+filtered.length.toLocaleString()+' filtered from '+total.toLocaleString()+' independent Dublin spots'+(userLoc?' · distances from you':' · distances from O\'Connell Bridge');
+  const cards=$('cards');
+  if(!filtered.length){
+    cards.innerHTML='<div class="emptybox hand">'+ICONS.eyes.replace('viewBox','width="86" height="86" viewBox')+
+      '<div style="font-family:Caveat,cursive;font-size:26px;font-weight:700">no spots match that doodle</div>'+
+      '<div style="color:var(--muted)">'+(popupOnly?'No pop-ups match those filters.':'Try widening the centre distance or clearing the search.')+'</div></div>';
+    $('moreBtn').hidden=true; return;
+  }
+  cards.innerHTML=filtered.slice(0,shown).map(p=>{
+    const dC=hav(p.lat,p.lon,CENTRE.lat,CENTRE.lon);
+    const dM=userLoc?hav(p.lat,p.lon,userLoc.lat,userLoc.lon):null;
+    const dir='https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lon;
+    let b='';
+    if(isNew(p)) b+='<span class="bdg yum">YUM! '+esc(p.new.toLowerCase())+(p.yr?' · '+p.yr:'')+'</span>';
+    if(p.rating) b+='<span class="bdg rate">★ '+p.rating+(p.rcount?' · '+p.rcount.toLocaleString():'')+'</span>';
+    if(p.veg===true) b+='<span class="bdg veg">veggie-friendly</span>';
+    if(p.pop) b+='<span class="bdg">pop-up!</span>';
+    if(p.local) b+='<span class="bdg">'+p.br+' local spots</span>';
+    return '<article class="card hand" data-key="'+esc(p.n+'|'+p.lat)+'" tabindex="0">'+
+      '<div class="ic">'+iconFor(p)+'</div><div style="min-width:0">'+
+      '<h3>'+esc(p.n)+'</h3>'+
+      '<div class="meta">'+esc(p.cat)+' · '+esc(p.vt)+'<br>'+
+      (p.addr?esc(p.addr)+' · ':'')+esc(p.hood||'Dublin')+'<br>'+
+      fmtKm(dC)+' from centre'+(dM!==null?' · <strong style="color:var(--ink)">'+fmtKm(dM)+' from you</strong>':'')+
+      (p.yr?' · opened '+p.yr:'')+'</div>'+
+      (p.order?'<div><strong>order:</strong> '+esc(p.order)+'</div>':'')+
+      '<div class="badges">'+b+'</div>'+
+      '<div class="links"><a href="'+esc(p.web||p.src)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+linkLabel(p)+' ↗</a>'+
+      '<a href="'+dir+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">directions</a></div>'+
+      '</div></article>';
+  }).join('');
+  $('moreBtn').hidden = shown>=filtered.length;
+  $('moreBtn').textContent = 'show me more doodles ↓ ('+(filtered.length-shown).toLocaleString()+' waiting)';
+  cards.querySelectorAll('.card').forEach(el=>{
+    const go=()=>{ const m=markers[el.dataset.key]; if(m){ map.flyTo(m.getLatLng(),15); setTimeout(()=>m.openPopup(),500);} };
+    el.addEventListener('click',go);
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
+  });
+}
+
+function setUserLoc(lat,lon,label){
+  userLoc={lat,lon,label};
+  if(userMarker) map.removeLayer(userMarker);
+  userMarker=L.circleMarker([lat,lon],{radius:10,color:'#22201b',weight:2,fillColor:'#d64541',fillOpacity:.95}).addTo(map).bindPopup('<strong>you are here ('+esc(label)+')</strong>');
+  $('sortMe').disabled=false; $('sortBy').value='me';
+  const msg='📍 Location set ('+label+'). Spots are now sorted by distance from you.';
+  $('locStatus').textContent=msg; $('locStatus2').textContent=msg;
+  apply(false);
+}
+
+$('nearMeBtn').addEventListener('click',()=>{
+  $('locStatus').textContent='asking your phone where you are…';
+  if(!navigator.geolocation){ $('locStatus').textContent='no GPS in this browser — try the Temple Bar demo below.'; return; }
+  navigator.geolocation.getCurrentPosition(
+    pos=>setUserLoc(pos.coords.latitude,pos.coords.longitude,'your location'),
+    err=>{ $('locStatus').textContent='could not get your location ('+err.message+'). try the Temple Bar demo below.'; },
+    {timeout:10000});
+});
+$('demoLocBtn').addEventListener('click',()=>setUserLoc(53.3456,-6.2645,'Temple Bar demo'));
+
+$('moreBtn').addEventListener('click',()=>{ shown+=PAGE; apply(true); });
+
+['search','venue','vegOnly','popupOnly','hideLocal','sortBy'].forEach(id=>{
+  document.addEventListener('input',e=>{ if(e.target.id===id) apply(false); });
+  document.addEventListener('change',e=>{ if(e.target.id===id) apply(false); });
+});
+$('centreRange').addEventListener('input',e=>{
+  const v=parseFloat(e.target.value);
+  $('centreVal').textContent = v>=35 ? 'anywhere in Dublin' : 'within '+v+' km';
+  apply(false);
+});
+
+/* quick pills */
+document.querySelectorAll('[data-quick]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('[data-quick]').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on'); quick=btn.dataset.quick; apply(false);
+  });
+});
+
+function buildCuisinePills(places){
+  const counts={};
+  places.forEach(p=>{ counts[p.cat]=(counts[p.cat]||0)+1; });
+  const cats=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+  const wrap=$('cuisinePills');
+  wrap.innerHTML='<button type="button" class="pill on" data-cat="">everything</button>' +
+    cats.map(c=>'<button type="button" class="pill" data-cat="'+esc(c)+'">'+esc(c)+' <span class="cnt">'+counts[c]+'</span></button>').join('');
+  wrap.querySelectorAll('[data-cat]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      wrap.querySelectorAll('[data-cat]').forEach(b=>b.classList.remove('on'));
+      btn.classList.add('on'); cuisine=btn.dataset.cat; apply(false);
+    });
+  });
+}
+
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
+  DATA=data; CENTRE=data.meta.centre;
+  $('totalSticker').textContent=data.meta.count.toLocaleString()+' spots';
+  $('cntNew').textContent='('+data.places.filter(isNew).length+')';
+  $('cntVeg').textContent='('+data.places.filter(p=>p.veg===true).length+')';
+  $('cntPopup').textContent='('+data.places.filter(p=>p.pop).length+')';
+  const venues=[...new Set(data.places.map(p=>p.vt))].sort();
+  $('venue').innerHTML='<option value="">any kind</option>'+venues.map(v=>'<option>'+esc(v)+'</option>').join('');
+  buildCuisinePills(data.places);
+  $('notes').innerHTML='<strong>a little note on this doodle…</strong><br>'+data.meta.notes.map(esc).join('<br>')+
+    '<br>Map © OpenStreetMap contributors. Handmade in Dublin — no Starbucks were consulted.';
+  // deep link ?q= support
+  const q0=new URLSearchParams(location.search).get('q');
+  if(q0){ $('search').value=q0; }
+  apply(false);
+  setTimeout(()=>map.invalidateSize(),300);
+}).catch(err=>{
+  document.getElementById('cards').innerHTML='<div class="emptybox hand">could not load data.json ('+esc(err.message)+'). Serve this folder over http.</div>';
+});
+</script>
+<script src="walk.js"></script>
+</body>
+</html>
