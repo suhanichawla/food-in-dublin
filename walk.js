@@ -128,7 +128,7 @@
     <label class="tog"><input type="checkbox" id="walkVeg"> only places tagged veggie-friendly</label>
     <label class="tog"><input type="checkbox" id="walkNoPub"> skip pubs and bars</label>
     <label class="tog"><input type="checkbox" id="walkPop"> include a pop-up (check its days)</label>
-    <button type="button" class="walkgo hand" id="walkGo">Plan my walk</button>
+    <button type="button" class="walkgo hand" id="walkGo">Shuffle walk</button>
     <div id="walkOut" aria-live="polite"></div>`;
   document.body.append(dlg);
 
@@ -178,9 +178,10 @@
     };
   }
 
-  btn.onclick = () => { if (DATA) dlg.showModal(); };
+  btn.onclick = () => { if (DATA) { dlg.showModal(); render(); } };
   dlg.querySelector('.walkclose').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   $('walkGo').onclick = render;
+  ['walkArea', 'walkStops', 'walkVeg', 'walkNoPub', 'walkPop'].forEach(id => $(id).addEventListener('change', render));
   window.foodWalk = { AREAS, design, bite, minPerStop };
 })();
