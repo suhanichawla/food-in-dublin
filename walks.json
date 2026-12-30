@@ -1,0 +1,477 @@
+[
+ {
+  "area": "Creative Quarter",
+  "title": "The grazing classic",
+  "when": "afternoon",
+  "stops": [
+   {
+    "n": "Kaph",
+    "lat": 53.3425924,
+    "lon": -6.2633012,
+    "slot": "drink",
+    "order": "a coffee",
+    "group": "",
+    "src": "https://www.dublincitybreak.com/areas/creative-quarter"
+   },
+   {
+    "n": "Loose Canon Cheese & Wine",
+    "lat": 53.3424753,
+    "lon": -6.2633788,
+    "slot": "savoury",
+    "order": "a cheese toastie, cut up",
+    "group": "a second toastie or a cheese board",
+    "src": "https://www.dublincitybreak.com/areas/creative-quarter"
+   },
+   {
+    "n": "Little Dumpling",
+    "lat": 53.3412429,
+    "lon": -6.2645583,
+    "slot": "snacky",
+    "order": "chicken dumplings with satay sauce (6 pieces)",
+    "group": "the duck xiao long bao too",
+    "src": "https://www.dublinlive.ie/whats-on/food-drink-news/beautiful-city-centre-chinese-restaurant-24271925"
+   },
+   {
+    "n": "Grogan's Castle Lounge",
+    "lat": 53.3422403,
+    "lon": -6.2627051,
+    "slot": "drink",
+    "order": "a stout or soft drink",
+    "group": "their ham and cheese toastie to split",
+    "src": "https://www.dublincitybreak.com/areas/creative-quarter"
+   },
+   {
+    "n": "Murphy's",
+    "lat": 53.3429715,
+    "lon": -6.261518,
+    "slot": "sweet",
+    "order": "brown bread or Dingle sea salt ice cream",
+    "group": "a different flavour each, then swap",
+    "src": "https://www.tripadvisor.ie/Restaurant_Review-g186605-d2700214-Reviews-Murphys_Ice_Cream-Dublin_County_Dublin.html"
+   }
+  ]
+ },
+ {
+  "area": "Creative Quarter",
+  "title": "Slice, wrap, scoop",
+  "when": "lunch",
+  "stops": [
+   {
+    "n": "The Pepper Pot",
+    "lat": 53.342377,
+    "lon": -6.261907,
+    "slot": "drink",
+    "order": "a coffee and something small from the in-house baking",
+    "group": "",
+    "src": "https://www.dublincitybreak.com/areas/creative-quarter"
+   },
+   {
+    "n": "Umi Falafel",
+    "lat": 53.3440395,
+    "lon": -6.2655397,
+    "slot": "savoury",
+    "order": "a falafel wrap, halved",
+    "group": "a couple of wraps, plus spiced potato wedges",
+    "src": "https://www.dublintourism.org/cheap-eats-dublin/"
+   },
+   {
+    "n": "Bambino",
+    "lat": 53.3411717,
+    "lon": -6.2637058,
+    "slot": "snacky",
+    "order": "one Hot Pep slice with hot honey",
+    "group": "a courgette and ricotta slice too",
+    "src": "https://www.timeout.com/dublin/restaurants/best-restaurants-in-dublin"
+   },
+   {
+    "n": "Murphy's",
+    "lat": 53.3429715,
+    "lon": -6.261518,
+    "slot": "sweet",
+    "order": "brown bread or Dingle sea salt ice cream",
+    "group": "a different flavour each, then swap",
+    "src": "https://www.tripadvisor.ie/Restaurant_Review-g186605-d2700214-Reviews-Murphys_Ice_Cream-Dublin_County_Dublin.html"
+   }
+  ]
+ },
+ {
+  "area": "Temple Bar",
+  "title": "Cobbles and churros",
+  "when": "afternoon",
+  "stops": [
+   {
+    "n": "Kaph",
+    "lat": 53.3425924,
+    "lon": -6.2633012,
+    "slot": "drink",
+    "order": "a coffee",
+    "group": "",
+    "src": "https://www.dublincitybreak.com/areas/creative-quarter"
+   },
+   {
+    "n": "Umi Falafel",
+    "lat": 53.3440395,
+    "lon": -6.2655397,
+    "slot": "savoury",
+    "order": "a falafel wrap, halved",
+    "group": "a couple of wraps, plus spiced potato wedges",
+    "src": "https://www.dublintourism.org/cheap-eats-dublin/"
+   },
+   {
+    "n": "Di Fontaine’s New York Pizzeria",
+    "lat": 53.3451831,
+    "lon": -6.2678043,
+    "slot": "snacky",
+    "order": "one big New York style slice",
+    "group": "a slice for every two people",
+    "src": "https://www.dublinlive.ie/whats-on/food-drink-news/dublin-bites-cheap-eats-grab-21456470"
+   },
+   {
+    "n": "Hanley's Cornish Pasties",
+    "lat": 53.3457633,
+    "lon": -6.2629636,
+    "slot": "snacky",
+    "order": "a cheese and onion pasty, halved",
+    "group": "a sausage roll and a traditional pasty too",
+    "src": "https://www.tripadvisor.ie/Restaurant_Review-g186605-d3635878-Reviews-Hanley_s_Cornish_Pasties-Dublin_County_Dublin.html"
+   },
+   {
+    "n": "Sweet Churro",
+    "lat": 53.344148,
+    "lon": -6.2676786,
+    "slot": "sweet",
+    "order": "churros with salted caramel",
+    "group": "the family plate of churros",
+    "src": "https://www.tripadvisor.com/Restaurant_Review-g186605-d23961644-Reviews-Sweet_Churro-Dublin_County_Dublin.html"
+   }
+  ]
+ },
+ {
+  "area": "Temple Bar",
+  "title": "Over the river and back",
+  "when": "afternoon",
+  "stops": [
+   {
+    "n": "Vice Coffee",
+    "lat": 53.3479611,
+    "lon": -6.2621368,
+    "slot": "drink",
+    "order": "a coffee, or the Irish coffee if you drink",
+    "group": "",
+    "src": "https://www.cntraveler.com/bars/dublin/vice-coffee-inc"
+   },
+   {
+    "n": "Hanley's Cornish Pasties",
+    "lat": 53.3457633,
+    "lon": -6.2629636,
+    "slot": "savoury",
+    "order": "a cheese and onion pasty, halved",
+    "group": "a sausage roll and a traditional pasty too",
+    "src": "https://www.tripadvisor.ie/Restaurant_Review-g186605-d3635878-Reviews-Hanley_s_Cornish_Pasties-Dublin_County_Dublin.html"
+   },
+   {
+    "n": "Di Fontaine’s New York Pizzeria",
+    "lat": 53.3451831,
+    "lon": -6.2678043,
+    "slot": "snacky",
+    "order": "one big New York style slice",
+    "group": "a slice for every two people",
+    "src": "https://www.dublinlive.ie/whats-on/food-drink-news/dublin-bites-cheap-eats-grab-21456470"
+   },
+   {
+    "n": "Murphy's",
+    "lat": 53.3429715,
+    "lon": -6.261518,
+    "slot": "sweet",
+    "order": "brown bread or Dingle sea salt ice cream",
+    "group": "a different flavour each, then swap",
+    "src": "https://www.tripadvisor.ie/Restaurant_Review-g186605-d2700214-Reviews-Murphys_Ice_Cream-Dublin_County_Dublin.html"
+   }
+  ]
+ },
+ {
+  "area": "O'Connell St & north city",
+  "title": "Capel Street crawl",
+  "when": "daytime",
+  "stops": [
+   {
+    "n": "Vice Coffee",
+    "lat": 53.3479611,
+    "lon": -6.2621368,
+    "slot": "drink",
+    "order": "a coffee, or the Irish coffee if you drink",
+    "group": "",
+    "src": "https://www.cntraveler.com/bars/dublin/vice-coffee-inc"
+   },
+   {
+    "n": "Bullet Duck & Dumplings",
+    "lat": 53.3482737,
+    "lon": -6.2692726,
+    "slot": "savoury",
+    "order": "Little Dumpling's chicken dumplings with satay sauce (6 pieces)",
+    "group": "the duck xiao long bao and kimchi",
+    "src": "https://www.dublinlive.ie/whats-on/food-drink-news/beautiful-city-centre-chinese-restaurant-24271925"
+   },
+   {
+    "n": "Aobaba",
+    "lat": 53.3487877,
+    "lon": -6.2688113,
+    "slot": "snacky",
+    "order": "a bánh mì, halved (cash only)",
+    "group": "crispy spring rolls too",
+    "src": "https://www.postcard.inc/places/aobaba-dublin"
+   },
+   {
+    "n": "Padoca",
+    "lat": 53.3499096,
+    "lon": -6.2692361,
+    "slot": "sweet",
+    "order": "carrot cake with chocolate, or a brigadeiro",
+    "group": "a few coxinha to go with it",
+    "src": "https://www.tripadvisor.ie/Restaurant_Review-g186605-d23453576-Reviews-Padoca-Dublin_County_Dublin.html"
+   }
+  ]
+ },
+ {
+  "area": "O'Connell St & north city",
+  "title": "Sweet start, Irish coffee finish",
+  "when": "daytime",
+  "stops": [
+   {
+    "n": "Brother Hubbard",
+    "lat": 53.3471313,
+    "lon": -6.2684435,
+    "slot": "drink & sweet",
+    "order": "coffee and a pastry",
+    "group": "a couple of pastries to split",
+    "src": "https://tablejourney.com/ireland/dublin/cafes/"
+   },
+   {
+    "n": "Aobaba",
+    "lat": 53.3487877,
+    "lon": -6.2688113,
+    "slot": "savoury",
+    "order": "a bánh mì, halved (cash only)",
+    "group": "crispy spring rolls too",
+    "src": "https://www.postcard.inc/places/aobaba-dublin"
+   },
+   {
+    "n": "Kimchi",
+    "lat": 53.353015,
+    "lon": -6.2608753,
+    "slot": "snacky",
+    "order": "mandu dumplings",
+    "group": "Korean fried chicken too",
+    "src": "https://www.dublintourism.org/cheap-eats-dublin/"
+   },
+   {
+    "n": "Vice Coffee",
+    "lat": 53.3479611,
+    "lon": -6.2621368,
+    "slot": "drink",
+    "order": "a coffee, or the Irish coffee if you drink",
+    "group": "",
+    "src": "https://www.cntraveler.com/bars/dublin/vice-coffee-inc"
+   }
+  ]
+ },
+ {
+  "area": "Camden St & Portobello",
+  "title": "Bagels to cake",
+  "when": "daytime",
+  "stops": [
+   {
+    "n": "Ebb and Flow",
+    "lat": 53.3350284,
+    "lon": -6.2654409,
+    "slot": "drink",
+    "order": "a coffee",
+    "group": "",
+    "src": "https://lovindublin.substack.com/p/the-best-of-camden-street"
+   },
+   {
+    "n": "The Bretzel Bakery",
+    "lat": 53.3312357,
+    "lon": -6.2649791,
+    "slot": "savoury",
+    "order": "a multi-seed bagel, halved",
+    "group": "a couple of bagels to pull apart",
+    "src": "https://wanderlog.com/place/details/1322695/the-bretzel-bakery--cafe"
+   },
+   {
+    "n": "Nomo Ramen",
+    "lat": 53.3337956,
+    "lon": -6.2644324,
+    "slot": "snacky",
+    "order": "the karaage mushrooms",
+    "group": "a second small plate",
+    "src": "https://lovindublin.substack.com/p/the-best-of-camden-street"
+   },
+   {
+    "n": "Devitt's",
+    "lat": 53.335551,
+    "lon": -6.2655528,
+    "slot": "drink",
+    "order": "a half pint or a cup of tea",
+    "group": "",
+    "src": "https://lovindublin.substack.com/p/the-best-of-camden-street"
+   },
+   {
+    "n": "The Cake Cafe",
+    "lat": 53.3344161,
+    "lon": -6.266138,
+    "slot": "sweet",
+    "order": "a slice of homemade cake",
+    "group": "two or three different cakes",
+    "src": "https://theirishinsider.ie/food-drink/best-brunch-dublin/"
+   }
+  ]
+ },
+ {
+  "area": "Stoneybatter & Smithfield",
+  "title": "Eggs, cockles, cake",
+  "when": "lunch",
+  "stops": [
+   {
+    "n": "Proper Order Coffee Co",
+    "lat": 53.3475317,
+    "lon": -6.2794942,
+    "slot": "drink",
+    "order": "a coffee",
+    "group": "",
+    "src": "https://www.ireland.com/en/magazine/guides/smithfield-stoneybatter/"
+   },
+   {
+    "n": "Mad Yolks",
+    "lat": 53.3486852,
+    "lon": -6.2776676,
+    "slot": "snacky",
+    "order": "halloumi fries",
+    "group": "an egg sandwich, quartered",
+    "src": "https://onefabday.com/the-best-brunch-dublin/"
+   },
+   {
+    "n": "Fish Shop",
+    "lat": 53.3472775,
+    "lon": -6.2819596,
+    "slot": "savoury",
+    "order": "mussels, or cockles in sherry",
+    "group": "one fish and chips for the table",
+    "src": "https://www.ireland.com/en/magazine/guides/smithfield-stoneybatter/"
+   },
+   {
+    "n": "Slice",
+    "lat": 53.3522379,
+    "lon": -6.2846171,
+    "slot": "sweet",
+    "order": "a sweet treat from the counter",
+    "group": "buttermilk pancakes to split",
+    "src": "https://charfoodguide.com/features/the-dublin-100-guide/"
+   }
+  ]
+ },
+ {
+  "area": "The Liberties",
+  "title": "Meath Street all-rounder",
+  "when": "late morning, some stops close at 3pm",
+  "stops": [
+   {
+    "n": "Two Pups Coffee",
+    "lat": 53.3393873,
+    "lon": -6.273491,
+    "slot": "drink",
+    "order": "filter coffee, and the Guinness cruffin if they have it",
+    "group": "a savoury Danish too",
+    "src": "https://www.filternotes.com/dublin/two-pups"
+   },
+   {
+    "n": "Space Jaru",
+    "lat": 53.3409373,
+    "lon": -6.2782741,
+    "slot": "savoury",
+    "order": "yangnyum fried chicken",
+    "group": "beef mandu and tteokbokki too",
+    "src": "https://www.allthefood.ie/reviews/space-jaru"
+   },
+   {
+    "n": "Bakeology",
+    "lat": 53.3401127,
+    "lon": -6.278201,
+    "slot": "snacky",
+    "order": "a bacon, prune and cheese empanada",
+    "group": "one empanada each, plus alfajores",
+    "src": "https://www.allthefood.ie/single-post/the-two-minute-review-bakeology-in"
+   },
+   {
+    "n": "Legit Coffee Co.",
+    "lat": 53.3412942,
+    "lon": -6.2787349,
+    "slot": "drink",
+    "order": "coffee and a homemade sausage roll",
+    "group": "another sausage roll, cut up",
+    "src": "https://www.traverse-blog.com/dublin-coffee-bakeries-brunch-guide/"
+   },
+   {
+    "n": "Catherine's Bakery",
+    "lat": 53.3417293,
+    "lon": -6.2789831,
+    "slot": "sweet",
+    "order": "an apple cream doughnut",
+    "group": "tipsy cake if it is Saturday",
+    "src": "https://www.ireland.com/en/magazine/guides/the-liberties/"
+   }
+  ]
+ },
+ {
+  "area": "The Liberties",
+  "title": "Doughnuts, then a pint",
+  "when": "Wed to Sat, start about 2pm and check the pub is open",
+  "stops": [
+   {
+    "n": "Legit Coffee Co.",
+    "lat": 53.3412942,
+    "lon": -6.2787349,
+    "slot": "drink",
+    "order": "coffee and a homemade sausage roll",
+    "group": "another sausage roll, cut up",
+    "src": "https://www.traverse-blog.com/dublin-coffee-bakeries-brunch-guide/"
+   },
+   {
+    "n": "Catherine's Bakery",
+    "lat": 53.3417293,
+    "lon": -6.2789831,
+    "slot": "sweet",
+    "order": "an apple cream doughnut",
+    "group": "tipsy cake if it is Saturday",
+    "src": "https://www.ireland.com/en/magazine/guides/the-liberties/"
+   },
+   {
+    "n": "Bakeology",
+    "lat": 53.3401127,
+    "lon": -6.278201,
+    "slot": "snacky",
+    "order": "a bacon, prune and cheese empanada",
+    "group": "one empanada each, plus alfajores",
+    "src": "https://www.allthefood.ie/single-post/the-two-minute-review-bakeology-in"
+   },
+   {
+    "n": "Fusco's",
+    "lat": 53.3410504,
+    "lon": -6.278614,
+    "slot": "savoury",
+    "order": "a curry roll",
+    "group": "a battered sausage and one ray and chips",
+    "src": "https://charfoodguide.com/features/the-dublin-100-guide/"
+   },
+   {
+    "n": "Drop Dead Twice",
+    "lat": 53.3424468,
+    "lon": -6.275358,
+    "slot": "drink",
+    "order": "a craft beer or soft drink",
+    "group": "",
+    "src": "https://www.weirdodublinpubs.com/weirdo-guide-to-dublin-pubs-drop-dead-twice/"
+   }
+  ]
+ }
+]

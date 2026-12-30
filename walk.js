@@ -30,7 +30,7 @@
   };
 
   function bite(p, slot) {
-    if (p.order) return { text: p.order.split(/;\s*/).slice(0, 2).join(', or ') + ' (one to share)', sourced: true };
+    if (p.order) return { text: p.order.split(/;\s*/).slice(0, 2).join(', or '), sourced: true };
     const t = text(p);
     const rules = [
       [/sushi|japanese/, 'a small sushi plate or gyoza'], [/thai/, 'spring rolls or satay skewers'],
@@ -100,8 +100,11 @@
     dialog.walk h2{font-family:Caveat,cursive;font-size:36px;line-height:1;margin:0 44px 6px 0}
     .walkpin{background:var(--red)!important;color:#fff!important}
     .walkclose{position:absolute;right:14px;top:12px;width:44px;height:44px;font-size:24px;background:none;border:0}
-    .walkgrid{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:10px 0 4px}
+    .walkgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin:10px 0 4px}
     .walkgo{width:100%;padding:12px;margin-top:8px;background:var(--red);color:#fff;font-size:20px}
+    .walkacts{display:flex;gap:10px} .walkgo.alt{background:var(--card);color:var(--ink)}
+    .swapbtn{background:none;border:0;padding:6px 4px;color:var(--ink);text-decoration:underline;font:inherit;font-weight:bold;cursor:pointer}
+    @media(max-width:600px){.walkgrid{grid-template-columns:1fr 1fr}.walkgrid label:first-child{grid-column:1/-1}}
     .walksum{font-family:Caveat,cursive;font-size:25px;font-weight:700;margin:16px 0 6px}
     .stop{display:flex;gap:12px;padding:12px 0;border-top:2px dashed var(--ink)}
     .stopnum{flex:0 0 38px;height:38px;border:2px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--mustard);font-family:Caveat,cursive;font-size:24px;font-weight:700}
@@ -123,16 +126,75 @@
     <div>Small bites, short strolls. A bit sweet, a bit savoury.</div>
     <div class="walkgrid">
       <label>Where?<select id="walkArea">${AREAS.map((a, i) => `<option value="${i}">${esc(a[0])}</option>`).join('')}</select></label>
-      <label>Stops<select id="walkStops"><option>5</option><option>4</option></select></label>
+      <label>Stops<select id="walkStops"><option value="any">4 or 5</option><option>4</option><option>5</option></select></label>
+      <label>Who's coming?<select id="walkPeople"><option value="1">just me</option><option value="2" selected>2</option><option value="4">3 or 4</option><option value="6">5 or more</option></select></label>
     </div>
     <label class="tog"><input type="checkbox" id="walkVeg"> only places tagged veggie-friendly</label>
     <label class="tog"><input type="checkbox" id="walkNoPub"> skip pubs and bars</label>
     <label class="tog"><input type="checkbox" id="walkPop"> include a pop-up (check its days)</label>
-    <button type="button" class="walkgo hand" id="walkGo">Shuffle walk</button>
+    <div class="walkacts"><button type="button" class="walkgo hand" id="walkGo">Show me another</button><button type="button" class="walkgo hand alt" id="walkNew">Make a new one</button></div>
     <div id="walkOut" aria-live="polite"></div>`;
   document.body.append(dlg);
 
-  let layer = null;
+  const people = () => $('walkPeople').value;
+  const portion = () => ({ '1': 'just one for you', '2': 'one to share', '4': 'two to share', '6': 'three or four to share' })[people()];
+  const SLOT_KEY = { 'drink': 'drink', 'drink & sweet': 'coffee', 'savoury': 'savoury', 'snacky': 'snack', 'sweet': 'sweet' };
+  let WALKS = [], current = null, seen = new Set(), layer = null;
+  fetch('walks.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).then(w => { WALKS = w; }).catch(() => {});
+
+  /* Walks this visitor saved on their own device. */
+  const mine = () => { try { return JSON.parse(localStorage.getItem('foodWalks') || '[]'); } catch { return []; } };
+  const findPlace = s => DATA.places.find(p => p.n === s.n && Math.abs(p.lat - s.lat) < 0.0005 && Math.abs(p.lon - s.lon) < 0.0005);
+  const keyOf = w => w.area + '|' + w.title;
+
+  function savedFor(area) {
+    /* Saved walks are not checked for veggie options or pop-ups, so those filters always make a new walk. */
+    if ($('walkVeg').checked || $('walkPop').checked) return [];
+    const n = $('walkStops').value;
+    return [...WALKS, ...mine().map(w => ({ ...w, yours: true }))]
+      .filter(w => w.area === area[0] && (n === 'any' || w.stops.length === +n))
+      .map(w => ({ ...w, saved: true, stops: w.stops.map(s => ({ ...s, p: findPlace(s) })) }))
+      .filter(w => w.stops.every(s => s.p) && !($('walkNoPub').checked && w.stops.some(s => isPub(s.p))));
+  }
+
+  function fresh(area) {
+    const n = $('walkStops').value;
+    for (const stops of (n === 'any' ? [5, 4] : [+n])) {
+      const w = design(area, stops, $('walkVeg').checked, $('walkNoPub').checked, $('walkPop').checked);
+      if (w) return { area: area[0], title: 'Fresh ' + area[0] + ' walk', stops: w.route.map((p, i) => ({ p, key: w.plan[i], slot: SLOT[w.plan[i]].label })) };
+    }
+    return null;
+  }
+
+  const areaNow = () => AREAS[+$('walkArea').value];
+  function suggest() {
+    const next = savedFor(areaNow()).find(w => !seen.has(keyOf(w)));
+    if (next) { seen.add(keyOf(next)); show(next); } else show(fresh(areaNow()));
+  }
+
+  /* Replace one stop with something of the same kind near its neighbours. */
+  function swap(i) {
+    const st = current.stops, s = st[i], key = s.key || (s.slot === 'drink' && isCoffee(s.p) ? 'coffee' : SLOT_KEY[s.slot]);
+    const near = [st[i - 1], st[i + 1]].filter(Boolean).map(x => x.p);
+    const test = q => SLOT[key].test(q) || (SLOT[key].fallback && SLOT[key].fallback(q));
+    const options = DATA.places.filter(q => test(q) && !(s.tried || []).includes(q.n) && !st.some(x => brand(x.p) === brand(q)) &&
+      near.every(x => legKm(x, q) <= 0.6) && (!$('walkVeg').checked || q.veg === true) && !($('walkNoPub').checked && isPub(q)));
+    if (!options.length) { $('walkMsg').textContent = 'No other ' + SLOT[key].label + ' stop close enough.'; return; }
+    const good = options.filter(q => q.order || (!osmOnly(q) && q.hours));
+    const p = pick(good.length ? good : options);
+    const stops = st.slice(); stops[i] = { p, key, slot: SLOT[key].label, tried: [...(s.tried || []), s.p.n] };
+    show({ ...current, stops, saved: false, title: current.title.replace(/ \(your mix\)$/, '') + ' (your mix)' }, true);
+  }
+
+  function saveMine() {
+    const list = mine(), w = { area: current.area, title: current.title + ' ' + (list.length + 1), stops: current.stops.map(s => {
+      const b = s.order ? null : bite(s.p, s.key);
+      return { n: s.p.n, lat: s.p.lat, lon: s.p.lon, slot: s.slot, key: s.key, order: s.order || b.text, guess: s.order ? s.guess : !b.sourced, group: s.group, src: s.src };
+    }) };
+    try { localStorage.setItem('foodWalks', JSON.stringify([...list, w])); seen.add(keyOf(w)); $('walkMsg').textContent = 'Saved on this device. It will come up when you pick ' + w.area + '.'; $('walkSave').disabled = true; }
+    catch { $('walkMsg').textContent = 'Your browser would not let me save that.'; }
+  }
+
   function draw(route) {
     if (layer) map.removeLayer(layer);
     layer = L.layerGroup().addTo(map);
@@ -145,43 +207,63 @@
     map.fitBounds(L.latLngBounds(pts), { padding: [45, 45] });
   }
 
-  function render() {
-    const area = AREAS[+$('walkArea').value], stops = +$('walkStops').value;
-    const w = design(area, stops, $('walkVeg').checked, $('walkNoPub').checked, $('walkPop').checked);
+  function orderLine(s) {
+    if (s.order) return `<strong>${s.guess ? 'Look for' : 'Order'}:</strong> ${esc(s.order)}` + (+people() > 2 && s.group ? `<br><strong>For your group:</strong> ${esc(s.group)}` : '');
+    const b = bite(s.p, s.key);
+    return `<strong>${b.sourced ? 'Order' : 'Look for'}:</strong> ${esc(b.text)}` + (['savoury', 'snack', 'sweet'].includes(s.key) ? ` <small>(${portion()})</small>` : '');
+  }
+
+  function show(w, keepScroll) {
+    current = w;
     if (!w) {
       $('walkOut').innerHTML = `<p class="walksum">Not enough spots for that one</p><p>Try 4 stops, another area, or fewer filters. For pop-ups, try Stoneybatter or Grand Canal Dock. Veggie info is missing for most places, so that filter is strict.</p>`;
       return;
     }
-    const walkMin = Math.round(w.km * STREET_FACTOR / KMH * 60);
-    const total = Math.round((walkMin + stops * minPerStop(stops)) / 5) * 5;
-    const pt = p => p.lat + ',' + p.lon, r = w.route;
+    const r = w.stops.map(s => s.p), km = r.slice(1).reduce((n, p, i) => n + legKm(r[i], p), 0);
+    const total = Math.round((km * STREET_FACTOR / KMH * 60 + r.length * minPerStop(r.length)) / 5) * 5;
+    const pt = p => p.lat + ',' + p.lon;
     const gmaps = 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin=' + pt(r[0]) +
       '&destination=' + pt(r[r.length - 1]) + '&waypoints=' + encodeURIComponent(r.slice(1, -1).map(pt).join('|'));
-    $('walkOut').innerHTML = `<p class="walksum">${esc(area[0])}: about ${Math.floor(total / 60)}h ${total % 60}m, roughly ${(w.km * STREET_FACTOR).toFixed(1)} km</p>` +
-      r.map((p, i) => {
-        const b = bite(p, w.plan[i]);
-        const next = r[i + 1] ? `<br><small>then about ${Math.max(1, Math.round(legKm(p, r[i + 1]) * STREET_FACTOR / KMH * 60))} min walk</small>` : '';
+    const dm = 'https://x.com/messages/compose?recipient_id=1043913013869318145&text=' +
+      encodeURIComponent(`Hi Suhani! Please add this food walk (${w.area}): ` + r.map(p => p.n).join(' > '));
+    const badge = w.yours ? 'one you saved' : w.saved ? 'saved walk, picked from reviews and food guides' : 'made just now';
+    $('walkOut').innerHTML = `<p class="walksum">${esc(w.title)}</p>
+      <div>${esc(w.area)} · about ${Math.floor(total / 60)}h ${total % 60}m · roughly ${(km * STREET_FACTOR).toFixed(1)} km${w.when ? ' · best time: ' + esc(w.when) : ''}</div>
+      <p><span class="bdg">${badge}</span></p>` +
+      (people() === '6' ? '<p class="walknote">Big group: many of these are tiny, so get takeaway or ring ahead.</p>' : '') +
+      w.stops.map((s, i) => {
+        const p = s.p, next = r[i + 1] ? `<br><small>then about ${Math.max(1, Math.round(legKm(p, r[i + 1]) * STREET_FACTOR / KMH * 60))} min walk</small>` : '';
+        const reviews = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.n + ' ' + (p.addr || '') + ' Dublin');
         return `<div class="stop"><div class="stopnum">${i + 1}</div><div>
-          <small>${SLOT[w.plan[i]].label}${p.pop ? ' · pop-up' : ''}</small><h3>${esc(p.n)}</h3>
-          <div><strong>${b.sourced ? 'Order' : 'Look for'}:</strong> ${esc(b.text)}</div>
+          <small>${esc(s.slot)}${p.pop ? ' · pop-up' : ''}</small><h3>${esc(p.n)}</h3>
+          <div>${orderLine(s)}</div>
           <small>${esc(p.addr || p.hood || 'Dublin')}${p.hours ? ' · ' + esc(p.hours) : ' · hours not listed'}</small><br>
-          <a href="${esc(p.web || p.src)}" target="_blank" rel="noopener">${linkLabel(p)} ↗</a>${next}</div></div>`;
+          <a href="${esc(s.src || p.web || p.src)}" target="_blank" rel="noopener">${s.src ? 'why this one' : linkLabel(p)} ↗</a> ·
+          <a href="${esc(reviews)}" target="_blank" rel="noopener">Google reviews ↗</a> ·
+          <button type="button" class="swapbtn" data-i="${i}" aria-label="Swap ${esc(p.n)}">swap</button>${next}</div></div>`;
       }).join('') +
       `<div class="walklinks"><a href="${gmaps}" target="_blank" rel="noopener">Walking directions ↗</a>
-        <button type="button" class="hand" id="walkAgain">Shuffle</button><button type="button" class="hand" id="walkMap">See on map</button></div>
-      <p class="walknote">"Look for" is a guess from the type of food, not the menu. Times are estimates, and the dashed line on the map is a straight line between stops, so use the walking directions. Check opening hours before you set off.</p>`;
+        <button type="button" class="hand" id="walkMap">See on map</button>
+        ${w.saved ? '' : '<button type="button" class="hand" id="walkSave">Save this walk</button>'}
+        ${w.saved && !w.yours ? '' : `<a href="${esc(dm)}" target="_blank" rel="noopener">Suggest it for everyone ↗</a>`}</div>
+      <p id="walkMsg" role="status"></p>
+      <p class="walknote">"Look for" is a guess from the type of food, not the menu. Menus change. Times are estimates, and the dashed line on the map is a straight line between stops, so use the walking directions. Check opening hours before you set off.</p>`;
     draw(r);
-    $('walkAgain').onclick = render;
+    if (!keepScroll) dlg.scrollTop = 0;
+    $('walkOut').querySelectorAll('.swapbtn').forEach(b => { b.onclick = () => swap(+b.dataset.i); });
+    if ($('walkSave')) $('walkSave').onclick = saveMine;
     $('walkMap').onclick = () => {
       dlg.close(); $('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
       map.invalidateSize(); map.fitBounds(L.latLngBounds(r.map(p => [p.lat, p.lon])), { padding: [45, 45] });
     };
   }
 
-  btn.onclick = () => { if (DATA) { dlg.showModal(); render(); } };
+  btn.onclick = () => { if (DATA) { dlg.showModal(); if (!current) suggest(); } };
   dlg.querySelector('.walkclose').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  $('walkGo').onclick = render;
-  ['walkArea', 'walkStops', 'walkVeg', 'walkNoPub', 'walkPop'].forEach(id => $(id).addEventListener('change', render));
+  $('walkGo').onclick = suggest;
+  $('walkNew').onclick = () => show(fresh(areaNow()));
+  ['walkArea', 'walkStops', 'walkVeg', 'walkNoPub', 'walkPop'].forEach(id => $(id).addEventListener('change', () => { seen.clear(); suggest(); }));
+  $('walkPeople').addEventListener('change', () => { if (current) show(current, true); });
   window.foodWalk = { AREAS, design, bite, minPerStop };
 })();
